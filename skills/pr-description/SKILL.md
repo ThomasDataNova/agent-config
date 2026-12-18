@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # PR description
 
-1. Select the comparison base. Use `origin/Trunk` if it resolves to a commit; otherwise use `origin/main` if it resolves to a commit. If neither ref resolves, explain that and stop.
+1. Select the comparison base. Use `origin/HEAD` if it resolves to a commit; otherwise try `origin/Trunk`, then `origin/main`. If none resolves, ask for a base ref rather than guessing.
 2. Read the complete committed branch diff with `git diff --no-ext-diff --no-textconv --no-color --find-renames <base>...HEAD`. This compares the current `HEAD` with the merge base, so staged and unstaged working-tree changes are excluded.
 3. If Git cannot read the comparison, explain the error and stop. If the diff is empty, report that there are no committed branch changes to describe.
 4. Write a concise Markdown description that covers the meaningful changes across the complete diff, not a per-commit summary. Use a `## Summary` heading and focused bullets. Describe only changes supported by the diff; do not claim tests were run or passed.

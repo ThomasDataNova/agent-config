@@ -1,6 +1,7 @@
 # Personal agent configuration
 
 This folder is the shared, tool-agnostic source for personal coding-agent guidance. Copilot CLI and Claude Code should reference `AGENTS.md` here rather than keep separate copies of the rules.
+The setup below makes `AGENTS.md` available in both clients; the skills and custom agents in this checkout are configured for Copilot CLI. Copilot sessions launched without the PowerShell wrapper need the explicit `--add-dir` argument described below.
 
 ## Setup or update with Copilot (Windows)
 
@@ -12,12 +13,12 @@ Set up or update this agent-config checkout for my Windows user account to match
 First verify that the current directory is the agent-config root by checking for AGENTS.md, README.md, skills\, and .github\agents\. If it is not, stop before changing anything and tell me to reopen Copilot in the correct directory.
 
 Then:
-1. Set the user-level COPILOT_CUSTOM_INSTRUCTIONS_DIRS environment variable so this checkout's AGENTS.md is loaded as personal guidance across repositories. Preserve other configured instruction directories, replacing only an entry that clearly refers to a previous location of this same checkout, and avoid duplicate entries. Also make the setting available to commands you run in this session so you can verify it; explain that new terminals and Copilot sessions are needed for the persistent user setting to take effect.
+1. Set the user-level COPILOT_CUSTOM_INSTRUCTIONS_DIRS environment variable so this checkout's AGENTS.md is loaded as personal guidance across repositories. Its entries are comma-separated, including on Windows. Preserve other configured instruction directories, replacing only an entry that clearly refers to a previous location of this same checkout, and avoid duplicate entries. Also make the setting available to commands you run in this session so you can verify it; explain that new terminals and Copilot sessions are needed for the persistent user setting to take effect.
 2. Update %USERPROFILE%\.copilot\settings.json to set "defaultPermissionMode": "assisted". Preserve every other setting. If the file exists but is invalid or cannot be safely merged, stop and report the problem rather than replacing it.
 3. Ensure this checkout's skills directory is registered exactly once with `copilot skill add "<checkout path>\skills"`. Update an entry that clearly refers to a previous location of this same checkout; preserve unrelated skill directories.
 4. Inspect the current-user PowerShell profile used to launch Copilot. Ensure its `copilot` wrapper passes `--add-dir "<checkout path>"` on every invocation and forwards all supplied arguments. If it already does, leave it unchanged; otherwise update or add the wrapper while preserving existing profile content and behavior. If that cannot be done safely, stop and report why.
 5. Ensure the global Claude Code instructions at %USERPROFILE%\.claude\CLAUDE.md include a reference to this checkout's AGENTS.md. Update a reference that clearly points to a previous location of this same checkout; preserve all other instructions.
-6. Verify the saved user environment variable, settings.json values, and that the PowerShell `copilot` wrapper includes this checkout with `--add-dir`. Run `copilot instruction list` to check instruction discovery. Be clear about any checks that require a new terminal/session.
+6. Verify the saved user environment variable, settings.json values, and that the PowerShell `copilot` wrapper includes this checkout with `--add-dir`. In a new terminal, start from a different project and run `copilot instruction list` to confirm the extra instruction source is discovered; the listing may show only a generic `Nested AGENTS.md` source, so also confirm the saved environment variable contains this checkout. Run `copilot skill list` to confirm all three skills. Launch Copilot through the wrapper in that project and use `/agent` to confirm this checkout's custom agents appear. Verify the Claude Code pointer from a different project in a new Claude Code session. Report each check separately, including anything that could not be verified and checks that require a new terminal/session.
 
 Do not modify repository files or install tools. Preserve unrelated PowerShell profile content. If Copilot is launched without the profile wrapper, tell me to use `copilot --add-dir "<checkout path>"`.
 ```
@@ -25,7 +26,8 @@ Do not modify repository files or install tools. Preserve unrelated PowerShell p
 ## Layout
 
 - `AGENTS.md` contains concise defaults that apply across repositories.
-- `guides/` contains task-specific guidance. Read a guide when its topic applies instead of loading every detail for every task.
+- `guides/` contains task-specific guidance. Paths to guides in `AGENTS.md` refer to this checkout, not the project being edited. Read a guide when its topic applies instead of loading every detail for every task.
+- `skills/` and `.github/agents/` contain Copilot CLI skills and custom agents.
 
 ## Per-project instructions
 
@@ -35,16 +37,9 @@ Put project-specific context in that repository's root `AGENTS.md`. Keep it comp
 
 Clone or update this repository under `$HOME\repos\agent-config` (or an equivalent `repos` folder under your home directory). For both new and existing installations, use the single prompt in [Setup or update with Copilot (Windows)](#setup-or-update-with-copilot-windows) from this repository's root, so it uses the current checkout path rather than assuming a path from another machine.
 
-The prompt above is the single procedure for first-time setup and updates. Run it from this repository's root so it derives the correct checkout path and reconciles the user's existing settings without replacing unrelated configuration.
+The prompt above is the single procedure for first-time setup and updates. Run it from this repository's root so it derives the correct checkout path and reconciles the user's existing settings without replacing unrelated configuration. Do not replace the environment variable wholesale if it already contains other instruction directories.
 
-For example, when running PowerShell from this repository's root:
-
-```powershell
-$AgentConfig = (Get-Location).Path
-[Environment]::SetEnvironmentVariable('COPILOT_CUSTOM_INSTRUCTIONS_DIRS', $AgentConfig, 'User')
-```
-
-Open a new terminal after changing the environment variable or profile. Verify that Copilot CLI discovers this repository's `AGENTS.md` with `copilot instruction list`, and that the `copilot` wrapper supplies this checkout through `--add-dir`.
+Open a new terminal after changing the environment variable or profile. Run the cross-project discovery checks in the setup prompt; `copilot instruction list` alone does not check skills or agents.
 
 ## Connecting tools
 
@@ -52,6 +47,8 @@ The Windows setup uses:
 
 - Copilot CLI's `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` user environment variable to load this folder.
 - `C:\Users\<user>\.claude\CLAUDE.md` as a pointer to the same `AGENTS.md`.
+
+This checkout does not install or configure tool servers (such as MCP servers). Available tools come from the coding agent and its host configuration; instructions and skills should check for required tools when invoked rather than assume they are present. Tool setup, if needed, is separate and opt-in per client.
 
 Do not rely on an absolute `@` reference from `%USERPROFILE%\.copilot\copilot-instructions.md` to load this repository's `AGENTS.md`; Copilot CLI does not load absolute paths in file references. Use the user-level `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` setting above. If this folder is moved, update that variable and the Claude Code pointer. Restart terminals and agent sessions after changing them.
 
