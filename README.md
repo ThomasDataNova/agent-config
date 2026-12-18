@@ -29,6 +29,18 @@ Do not modify repository files or install tools. Preserve unrelated PowerShell p
 - `guides/` contains task-specific guidance. Paths to guides in `AGENTS.md` refer to this checkout, not the project being edited. Read a guide when its topic applies instead of loading every detail for every task.
 - `skills/` and `.github/agents/` contain Copilot CLI skills and custom agents.
 
+## What each client receives
+
+| Component | Copilot CLI | Claude Code |
+| --- | --- | --- |
+| Personal `AGENTS.md` | Loaded through `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` | Referenced from the global `CLAUDE.md` |
+| `guides/` | Read on demand via pointers in `AGENTS.md` | Read on demand via the same pointers |
+| `skills/` | Registered separately with `copilot skill add` | Not registered by this setup |
+| `.github/agents/` | Discovered when launched with `--add-dir` (including the PowerShell wrapper) | Not registered by this setup |
+| Tool servers | Not installed by this checkout | Not installed by this checkout |
+
+Only the personal instructions are intended to be loaded in every session; guides are conditional, and skills, agents, and tools require the client-specific setup described here.
+
 ## Per-project instructions
 
 Put project-specific context in that repository's root `AGENTS.md`. Keep it complementary to these personal defaults: document the project's purpose, architecture, conventions, and actual build/test commands. Use nested `AGENTS.md` files for substantially different subprojects.
@@ -48,7 +60,13 @@ The Windows setup uses:
 - Copilot CLI's `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` user environment variable to load this folder.
 - `C:\Users\<user>\.claude\CLAUDE.md` as a pointer to the same `AGENTS.md`.
 
-This checkout does not install or configure tool servers (such as MCP servers). Available tools come from the coding agent and its host configuration; instructions and skills should check for required tools when invoked rather than assume they are present. Tool setup, if needed, is separate and opt-in per client.
+This checkout does not install or configure tool servers (such as MCP servers). Available tools come from the coding agent and its host configuration; instructions and skills should check for required tools when invoked rather than assume they are present.
+
+Treat additional tools as opt-in capabilities for the client and project that need them:
+
+1. Choose the specific capability and configure its server using that client's supported settings; registering it for Copilot CLI does not register it for Claude Code.
+2. Limit access to the repositories, environments, and operations needed for the task. Prefer read-only access until writes are required and authorized; avoid granting broad access to every session by default.
+3. Keep credentials in the client's credential store or environment, not this checkout. In a session in the target project, confirm the tool is available with the intended scope before relying on it; remove access when it is no longer needed.
 
 Do not rely on an absolute `@` reference from `%USERPROFILE%\.copilot\copilot-instructions.md` to load this repository's `AGENTS.md`; Copilot CLI does not load absolute paths in file references. Use the user-level `COPILOT_CUSTOM_INSTRUCTIONS_DIRS` setting above. If this folder is moved, update that variable and the Claude Code pointer. Restart terminals and agent sessions after changing them.
 

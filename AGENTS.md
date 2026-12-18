@@ -6,7 +6,7 @@ Paths under `guides/` below are relative to this agent-config checkout, not the 
 ## Defaults
 
 - Keep responses concise and direct; lead with the outcome and include only useful supporting detail.
-- For code changes and examples, keep control flow flat and returns simple; follow `guides/code-style.md` for the detailed rules.
+- For code changes and examples, avoid nested `if` statements unless flattening materially harms clarity; follow `guides/code-style.md` for the exception and other style guidance.
 - Keep changes scoped to the request. Preserve unrelated work and follow the repository's established patterns.
 - Treat the user as the decision-maker. Clarify consequential ambiguity; use the smallest reasonable assumption for low-risk details.
 
