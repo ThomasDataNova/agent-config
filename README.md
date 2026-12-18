@@ -18,7 +18,8 @@ Then:
 3. Ensure this checkout's skills directory is registered exactly once with `copilot skill add "<checkout path>\skills"`. Update an entry that clearly refers to a previous location of this same checkout; preserve unrelated skill directories.
 4. Inspect the current-user PowerShell profile used to launch Copilot. Ensure its `copilot` wrapper passes `--add-dir "<checkout path>"` on every invocation and forwards all supplied arguments. If it already does, leave it unchanged; otherwise update or add the wrapper while preserving existing profile content and behavior. If that cannot be done safely, stop and report why.
 5. Ensure the global Claude Code instructions at %USERPROFILE%\.claude\CLAUDE.md include a reference to this checkout's AGENTS.md. Update a reference that clearly points to a previous location of this same checkout; preserve all other instructions.
-6. Verify the saved user environment variable, settings.json values, and that the PowerShell `copilot` wrapper includes this checkout with `--add-dir`. In a new terminal, start from a different project and run `copilot instruction list` to confirm the extra instruction source is discovered; the listing may show only a generic `Nested AGENTS.md` source, so also confirm the saved environment variable contains this checkout. Run `copilot skill list` to confirm all three skills. Launch Copilot through the wrapper in that project and use `/agent` to confirm this checkout's custom agents appear. Verify the Claude Code pointer from a different project in a new Claude Code session. Report each check separately, including anything that could not be verified and checks that require a new terminal/session.
+6. Run `.\scripts\smoke-test.ps1` from this checkout after making the changes. Fix any failed checks and rerun it until it passes. The script creates and removes a disposable repository outside this checkout, uses the saved user environment variable to simulate a new terminal, and checks configuration plus Copilot instruction and skill discovery from that repository. It does not change user settings.
+7. Launch Copilot through the PowerShell wrapper from a different project and use `/agent` to confirm this checkout's custom agents appear. Verify the Claude Code pointer from a different project in a new Claude Code session. These interactive discovery checks are not covered by the script. Report the script result and each interactive check separately, including anything you could not verify; do not claim a static configuration check proves live discovery.
 
 Do not modify repository files or install tools. Preserve unrelated PowerShell profile content. If Copilot is launched without the profile wrapper, tell me to use `copilot --add-dir "<checkout path>"`.
 ```
@@ -51,7 +52,7 @@ Clone or update this repository under `$HOME\repos\agent-config` (or an equivale
 
 The prompt above is the single procedure for first-time setup and updates. Run it from this repository's root so it derives the correct checkout path and reconciles the user's existing settings without replacing unrelated configuration. Do not replace the environment variable wholesale if it already contains other instruction directories.
 
-Open a new terminal after changing the environment variable or profile. Run the cross-project discovery checks in the setup prompt; `copilot instruction list` alone does not check skills or agents.
+Open a new terminal after changing the environment variable or profile. The setup prompt runs `.\scripts\smoke-test.ps1` to check cross-project Copilot instruction and skill discovery; finish its interactive agent and Claude Code checks in new sessions. `copilot instruction list` alone does not check skills or agents.
 
 ## Connecting tools
 
@@ -82,7 +83,8 @@ copilot skill add "$HOME\repos\agent-config\skills"
 Replace the path if the repository is checked out elsewhere. Copilot stores the directory in
 `%USERPROFILE%\.copilot\settings.json` under `skillDirectories`. Reload the skill catalog with
 `/skills reload` in an open Copilot session. Skills are available as slash commands named after
-their `name` in `SKILL.md`.
+their `name` in `SKILL.md`. For a PR targeting a non-default branch, use
+`/pr-description origin/release` to compare against that branch.
 
 ## Registering personal agents
 
